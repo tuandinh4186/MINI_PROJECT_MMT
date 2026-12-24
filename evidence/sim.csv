@@ -1,0 +1,7 @@
+scenario,first_full_s,first_zero_s,received_KiB,read_KiB,zeros,probes
+Bình thường,-,-,495,495,0,0
+Đọc chậm,-,-,258,198,0,0
+Zero Window,0.75,0.85,64,0,1,3
+Phục hồi,0.75,0.85,452,404,1,2
+Bộ đệm nhỏ,-,-,202,198,0,0
+Bộ đệm lớn,-,-,450,198,0,0

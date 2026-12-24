@@ -1,0 +1,31 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FlowSim · TCP Flow Control</title><link rel="stylesheet" href="style.css"><link rel="icon" href="data:,">
+<header><nav><strong><span>⇄</span> FlowSim</strong><button class="active">Mô phỏng</button><button>TCP thực</button><button>Giải thích</button><small>T5 &nbsp; / &nbsp; TRANSPORT LAYER</small></nav></header>
+<main><section>
+<div class="heading"><h1>Điều khiển luồng TCP</h1><button id="csv">↓ &nbsp; Xuất CSV</button></div>
+<div class="layout"><aside><h2>Thông số</h2>
+<label>Kịch bản<select id="case"></select></label>
+<label>Tốc độ gửi <b id="sv"></b><input type="range" id="send" min="5" max="250" step="5"></label>
+<label>Tốc độ đọc <b id="rv"></b><input type="range" id="read" min="0" max="250" step="5"></label>
+<label>Bộ đệm nhận<select id="cap"></select></label>
+<label>RTT<select id="rtt"></select></label>
+<p id="tip"></p><small>Đổi bộ đệm hoặc RTT sẽ bắt đầu lại thí nghiệm.</small></aside>
+<article><div class="stage">
+<div class="spread"><strong>Luồng dữ liệu</strong><span id="state"></span><time></time></div>
+<div class="network"><div><i>↑</i>Sender<small id="sender"></small></div><div class="wire"><div id="data">DATA →</div><div id="ack">← ACK</div></div><div><i>↓</i>Receiver<small id="receiver"></small></div></div>
+<div class="spread"><span>Bộ đệm nhận</span><span id="usage"></span></div><div class="buffer"><div id="fill"></div></div>
+<div class="spread"><small id="free"></small><small id="win"></small></div></div>
+<div class="controls"><button id="play">▶ Bắt đầu</button><button id="step">+ 50 ms</button><button id="reset">↻ Đặt lại</button><select id="speed" aria-label="Tốc độ phát"><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></div>
+<div id="stats"></div></article></div>
+<div class="bottom"><article><h2>Diễn biến 10 giây gần nhất</h2><div class="legend">● rwnd nhận (KiB)　<span>● Đã dùng (KiB)</span>　<em>● Tốc độ nhận (KiB/s)</em></div><canvas></canvas></article>
+<article><h2>Nhật ký <select id="filter"><option>Sự kiện chính</option><option>Cả DATA và ACK</option></select></h2><div id="log"></div></article></div>
+</section>
+<section hidden><h1>Thí nghiệm TCP trên máy</h1><article class="paper">
+<h2>Hai socket qua 127.0.0.1</h2><p>Client liên tục gọi send(). Server ngừng đọc 3 giây đầu, sau đó gọi recv() trong 5 giây. Quan sát khi nào số byte gửi tăng trở lại.</p>
+<button id="run">▶ Đo trong 8 giây</button> <button id="save" disabled>↓ CSV</button><p id="progress"></p><div id="real"></div>
+<p>Blocked đếm số lần send() tạm thời không ghi được. Bộ đệm gửi cũng ảnh hưởng kết quả. Để xác nhận rwnd trên đường truyền, hãy bắt gói loopback bằng Wireshark và lọc theo cổng hiển thị.</p></article></section>
+<section hidden><h1>Đọc mô phỏng</h1><article class="paper">
+<h2>Vì sao bên gửi phải dừng?</h2><p>Receiver lưu byte đã nhận cho tới khi ứng dụng đọc. Trong mô hình này, rwnd = dung lượng bộ đệm − (byte đã nhận − byte đã đọc). ACK xác nhận TCP đã nhận dữ liệu, dù ứng dụng chưa đọc.</p>
+<h2>Cửa sổ tại hai đầu có thể khác nhau</h2><p>Sender chỉ biết giá trị quảng bá gần nhất sau khi ACK tới. Lượng gửi thêm tối đa = rwnd đã biết − số byte chưa được ACK. TCP thực còn chịu giới hạn cửa sổ tắc nghẽn cwnd.</p>
+<h2>Thử kịch bản Phục hồi</h2><p>Ở tốc độ 0.25×, quan sát DATA màu xanh ngọc, ACK màu tím và PROBE màu vàng. Khi rwnd bằng 0, Sender thăm dò sau 1, 2, 4… giây, tối đa 60 giây giữa hai lần. Tại giây 5 ứng dụng đọc lại, Receiver gửi Window Update. Nếu thông báo bị mất, phản hồi probe giúp Sender biết cửa sổ đã mở.</p>
+<h2>Giới hạn</h2><p>Mỗi bước 50 ms gộp nhiều byte thành một đợt. Đường truyền có độ trễ cố định, không mất gói, không đảo thứ tự. Probe đại diện cho việc gửi lại một byte cũ. Không mô phỏng bắt tay, MSS, SWS avoidance hay điều khiển tắc nghẽn. Biểu đồ tốc độ là trung bình trượt tối đa một giây. 1 KiB = 1024 byte.</p><p>Tham khảo RFC 9293, mục 3.8.6 và 3.8.6.1.</p></article></section>
+</main><script src="engine.js"></script><script src="ui.js"></script></html>
