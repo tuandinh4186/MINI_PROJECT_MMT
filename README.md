@@ -49,4 +49,4 @@ flowchart LR
 
 Chạy `node tests/flow.test.js` với Node.js 20 trở lên. Kết quả chuẩn ở [sim.csv](evidence/sim.csv). Chương trình kiểm tra 30 tổ hợp, giới hạn bộ đệm, byte đang truyền, thời điểm probe và phục hồi. Để đo lại socket sau khi cài thư viện, chạy `python server.py --measure` trong venv hoặc xuất CSV từ tab TCP thực. Xem [mẫu đo](evidence/tcp.csv), [cửa sổ đóng](evidence/zero.png) và [giao diện đo](evidence/live.png). Ảnh đo và CSV được tạo từ hai lần chạy riêng nên cổng và số liệu có thể khác.
 
-Tham khảo [RFC 9293 §3.8.6](https://www.rfc-editor.org/rfc/rfc9293.html#section-3.8.6). Có sử dụng ChatGPT Codex để hỗ trợ thiết kế, viết mã, kiểm thử và soạn tài liệu.
+Tham khảo [RFC 9293 §3.8.6](https://www.rfc-editor.org/rfc/rfc9293.html#section-3.8.6). 
